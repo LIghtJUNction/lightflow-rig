@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lightflow/projects/lightflow-rig
+    steps:
+      # The workspace manifest deliberately uses path = "../.." for the host.
+      # Reproduce that source layout with the host revision used for validation.
+      - name: Check out LightFlow host
+        uses: actions/checkout@v7
+        with:
+          repository: LIghtJUNction/LightFlow
+          ref: 4044f44e072466a81feca3e3e34065a4871ffc97
+          path: lightflow
+          persist-credentials: false
+      - name: Check out workflow project
+        uses: actions/checkout@v7
+        with:
+          path: lightflow/projects/lightflow-rig
+          persist-credentials: false
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run locked workflow tests
+        run: cargo test --locked --workspace --all-targets
